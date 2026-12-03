@@ -10,7 +10,7 @@ import streamlit as st
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 
-st.set_page_config(page_title='Dashboard Penjualan Kopi', layout='wide')
+st.set_page_config(page_title='Dashboard Penjualan Kopi', page_icon=str(Path(__file__).parent / 'coffee-icon.svg'), layout='wide')
 pio.templates.default = 'plotly_white'
 pio.templates['coffee_light'] = go.layout.Template(
     layout=go.Layout(
