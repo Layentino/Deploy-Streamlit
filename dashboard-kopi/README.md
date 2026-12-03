@@ -18,4 +18,6 @@ Filter sidebar hanya berlaku pada eksplorasi. Audit dan peramalan menggunakan se
 
 ## Publikasi Streamlit Community Cloud
 
-Unggah direktori ini ke repositori GitHub, lalu pada Streamlit Community Cloud pilih repositori, branch, dan `app.py` sebagai main file. Sertakan `requirements.txt` dan `data/index_1.csv` di repositori. URL publik membutuhkan akun dan penerbitan melalui layanan tersebut.
+Pada Streamlit Community Cloud, pilih repositori dan branch yang sesuai. Sertakan `requirements.txt` dan `data/index_1.csv` di repositori. URL publik membutuhkan akun dan penerbitan melalui layanan tersebut.
+
+File aplikasi berada di dalam folder `dashboard-kopi`. Saat deploy di Streamlit Community Cloud, pilih `dashboard-kopi/app.py` sebagai main file. Konfigurasi tema terang berada di `.streamlit/config.toml` pada root repository.
