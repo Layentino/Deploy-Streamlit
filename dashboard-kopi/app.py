@@ -31,18 +31,43 @@ st.markdown('''
     .block-container { padding-top: 2.5rem; padding-bottom: 4rem; max-width: 1500px; }
     [data-testid="stHeader"] { background: #F8F6F4; }
     [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #EDE7E2; }
-    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 1.5rem; }
+    [data-testid="stSidebarHeader"] { padding: 0.4rem 1rem; min-height: 2.5rem; }
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 0; }
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.7rem; }
+    .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 0 0 1rem; border-bottom: 1px solid #EDE7E2; }
+    .sidebar-brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+        background: #A0522D; color: #fff; font-weight: 700; font-size: 1rem; }
+    .sidebar-brand-title { color: #302722; font-weight: 700; font-size: 1rem; line-height: 1.2; }
+    .sidebar-brand-subtitle { color: #93837A; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.15rem; }
+    [data-testid="stSidebar"] h2 { font-size: 0.75rem !important; letter-spacing: 0.08em; text-transform: uppercase; color: #978980; }
+    [data-testid="stSidebar"] hr { margin: 0.5rem 0; border-color: #EDE7E2; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] { gap: 0.15rem; }
+    [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label {
+        width: 100%; min-height: 44px; padding: 0.65rem 0.9rem;
+        border-left: 3px solid transparent; border-radius: 0 8px 8px 0;
+        color: #786B64; transition: background 0.15s ease, color 0.15s ease;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:hover {
+        color: #8C4629; background: #FAF5F1;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+        color: #8C4629; background: #F8F0EB; border-left-color: #A0522D;
+        font-weight: 600;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label > div:first-child {
+        position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden;
+    }
     h1, h2, h3 { letter-spacing: -0.035em; color: #2D2420; }
     h1 { font-weight: 700 !important; }
     [data-testid="stMetric"] {
-        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 14px;
+        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 10px;
         padding: 1.3rem 1.35rem; min-height: 122px;
         box-shadow: 0 4px 18px rgba(72, 49, 36, 0.035);
     }
     [data-testid="stMetricLabel"] { color: #82756D; font-size: 0.83rem; }
     [data-testid="stMetricValue"] { color: #302722; font-weight: 650; letter-spacing: -0.035em; }
     [data-testid="stPlotlyChart"] {
-        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 14px;
+        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 10px;
         padding: 0.45rem; overflow: hidden;
         box-shadow: 0 4px 18px rgba(72, 49, 36, 0.035);
     }
@@ -149,6 +174,9 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
+    st.markdown('''<div class="sidebar-brand"><div class="sidebar-brand-mark">C</div>
+        <div><div class="sidebar-brand-title">Coffee Insights</div>
+        <div class="sidebar-brand-subtitle">Penjualan &amp; peramalan</div></div></div>''', unsafe_allow_html=True)
     st.header('Menu')
     page = st.radio('Halaman', ['Eksplorasi', 'Kualitas data', 'Evaluasi & prediksi', 'Final Prediction'], label_visibility='collapsed')
     st.divider()
