@@ -1,3 +1,4 @@
+import base64
 import warnings
 from pathlib import Path
 
@@ -36,8 +37,7 @@ st.markdown('''
     [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 0; }
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.7rem; }
     .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 0 0 1rem; border-bottom: 1px solid #EDE7E2; }
-    .sidebar-brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
-        background: #A0522D; color: #fff; font-weight: 700; font-size: 1rem; }
+    .sidebar-brand-mark { width: 46px; height: 56px; object-fit: contain; flex-shrink: 0; }
     .sidebar-brand-title { color: #302722; font-weight: 700; font-size: 1rem; line-height: 1.2; }
     .sidebar-brand-subtitle { color: #93837A; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.15rem; }
     [data-testid="stSidebar"] h2 { font-size: 0.75rem !important; letter-spacing: 0.08em; text-transform: uppercase; color: #978980; }
@@ -175,7 +175,8 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
-    st.markdown('''<div class="sidebar-brand"><div class="sidebar-brand-mark">C</div>
+    logo = base64.b64encode((Path(__file__).parent / 'coffee-logo.png').read_bytes()).decode('ascii')
+    st.markdown(f'''<div class="sidebar-brand"><img class="sidebar-brand-mark" src="data:image/png;base64,{logo}" alt="Logo kopi">
         <div><div class="sidebar-brand-title">Coffee Insights</div>
         <div class="sidebar-brand-subtitle">Penjualan &amp; peramalan</div></div></div>''', unsafe_allow_html=True)
     st.header('Menu')
