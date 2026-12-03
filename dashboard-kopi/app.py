@@ -12,6 +12,56 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 st.set_page_config(page_title='Dashboard Penjualan Kopi', layout='wide')
 pio.templates.default = 'plotly_white'
+pio.templates['coffee_light'] = go.layout.Template(
+    layout=go.Layout(
+        paper_bgcolor='#FFFFFF', plot_bgcolor='#FFFFFF',
+        font=dict(family='Inter, Arial, sans-serif', color='#342B28', size=12),
+        colorway=['#A0522D', '#2A9D8F', '#E9A23B', '#8E6BBE', '#E76F51'],
+        xaxis=dict(gridcolor='#F0ECE9', zerolinecolor='#E9E2DD', linecolor='#E9E2DD'),
+        yaxis=dict(gridcolor='#F0ECE9', zerolinecolor='#E9E2DD', linecolor='#E9E2DD'),
+        margin=dict(l=18, r=18, t=58, b=30),
+        legend=dict(bgcolor='rgba(0,0,0,0)'),
+    )
+)
+pio.templates.default = 'plotly_white+coffee_light'
+
+st.markdown('''
+<style>
+    .stApp { background: #F8F6F4; color: #302722; }
+    .block-container { padding-top: 2.5rem; padding-bottom: 4rem; max-width: 1500px; }
+    [data-testid="stHeader"] { background: #F8F6F4; }
+    [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #EDE7E2; }
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 1.5rem; }
+    h1, h2, h3 { letter-spacing: -0.035em; color: #2D2420; }
+    h1 { font-weight: 700 !important; }
+    [data-testid="stMetric"] {
+        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 14px;
+        padding: 1.3rem 1.35rem; min-height: 122px;
+        box-shadow: 0 4px 18px rgba(72, 49, 36, 0.035);
+    }
+    [data-testid="stMetricLabel"] { color: #82756D; font-size: 0.83rem; }
+    [data-testid="stMetricValue"] { color: #302722; font-weight: 650; letter-spacing: -0.035em; }
+    [data-testid="stPlotlyChart"] {
+        background: #FFFFFF; border: 1px solid #ECE5E0; border-radius: 14px;
+        padding: 0.45rem; overflow: hidden;
+        box-shadow: 0 4px 18px rgba(72, 49, 36, 0.035);
+    }
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: 0.35rem; border-bottom: 1px solid #EAE2DC;
+    }
+    [data-testid="stTabs"] button[data-baseweb="tab"] {
+        padding: 0.85rem 1rem; color: #786B64; font-weight: 500;
+    }
+    [data-testid="stTabs"] button[aria-selected="true"] { color: #9A4E2E; }
+    [data-testid="stBaseButton-primary"] { border-radius: 9px; }
+    [data-testid="stFileUploaderDropzone"] { border: 1px dashed #D9CCC3; border-radius: 12px; }
+    @media (max-width: 640px) {
+        .block-container { padding-top: 1.5rem; }
+        [data-testid="stMetric"] { min-height: auto; }
+        [data-testid="stTabs"] button[data-baseweb="tab"] { padding: 0.75rem 0.55rem; }
+    }
+</style>
+''', unsafe_allow_html=True)
 MODELS = ['Seasonal_MA', 'Seasonal_Naive', 'SARIMA', 'Holt_Winters']
 DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 PALETTE = ['#A0522D', '#2A9D8F', '#E9A23B', '#8E6BBE', '#E76F51', '#4C78A8', '#D66BA0', '#7D9B42', '#B07D62', '#577590']
@@ -88,8 +138,9 @@ def evaluate(y):
 def csv_download(frame, filename, label):
     st.download_button(label, frame.to_csv(index=True).encode('utf-8-sig'), filename, 'text/csv')
 
+st.markdown('<div style="color:#A0522D;font-size:.75rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.35rem">Coffee insights</div>', unsafe_allow_html=True)
 st.title('Dashboard Penjualan & Peramalan Kopi')
-st.caption('Analisis transaksi, evaluasi model mingguan, dan proyeksi kebutuhan produk.')
+st.caption('Pantau transaksi, pahami pola penjualan, dan lihat proyeksi tujuh hari ke depan.')
 with st.sidebar:
     st.header('Sumber data')
     uploaded = st.file_uploader('Unggah CSV transaksi', type='csv')
