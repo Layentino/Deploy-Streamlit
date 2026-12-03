@@ -163,6 +163,14 @@ if filtered.empty:
     st.warning('Tidak ada transaksi untuk filter ini. Ubah pilihan di sidebar.')
     st.stop()
 
+with st.sidebar:
+    st.divider()
+    st.subheader('Ringkasan pilihan')
+    st.metric('Transaksi terpilih', f'{len(filtered):,}')
+    st.caption(f"{dates[0].strftime('%d %b %Y')} — {dates[1].strftime('%d %b %Y')}")
+    st.write(f'{len(products)} produk · {len(payments)} metode pembayaran')
+    st.caption('Filter ini berlaku untuk tab Eksplorasi. Audit dan prediksi menggunakan seluruh data.')
+
 overview, quality, forecast_tab, final_tab = st.tabs(['▥ Eksplorasi', '◉ Kualitas data', '◇ Evaluasi & prediksi', '◷ Final Prediction'])
 with overview:
     daily_filtered = make_daily(filtered).reindex(pd.date_range(dates[0], dates[1], freq='D'), fill_value=0)
