@@ -141,12 +141,8 @@ def csv_download(frame, filename, label):
 st.markdown('<div style="color:#A0522D;font-size:.75rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.35rem">Coffee insights</div>', unsafe_allow_html=True)
 st.title('Dashboard Penjualan & Peramalan Kopi')
 st.caption('Pantau transaksi, pahami pola penjualan, dan lihat proyeksi tujuh hari ke depan.')
-with st.sidebar:
-    st.header('Sumber data')
-    uploaded = st.file_uploader('Unggah CSV transaksi', type='csv')
-    source = uploaded.getvalue() if uploaded else (Path(__file__).parent / 'data' / 'index_1.csv').read_bytes()
-    st.caption('Menggunakan file bawaan index_1.csv jika tidak ada unggahan.')
 try:
+    source = (Path(__file__).parent / 'data' / 'index_1.csv').read_bytes()
     raw, df = load_data(source)
 except Exception as exc:
     st.error(f'Data tidak dapat digunakan: {exc}')
