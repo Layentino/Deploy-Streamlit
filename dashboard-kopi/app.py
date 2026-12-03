@@ -31,7 +31,8 @@ st.markdown('''
     .block-container { padding-top: 2.5rem; padding-bottom: 4rem; max-width: 1500px; }
     [data-testid="stHeader"] { background: #F8F6F4; }
     [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #EDE7E2; }
-    [data-testid="stSidebarHeader"] { padding: 0.4rem 1rem; min-height: 2.5rem; }
+    [data-testid="stSidebarHeader"] { padding: 0.25rem 0; height: 2.5rem; min-height: 2.5rem; margin-bottom: 0; }
+    [data-testid="stSidebarUserContent"] { padding-top: 0; }
     [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 0; }
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.7rem; }
     .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 0 0 1rem; border-bottom: 1px solid #EDE7E2; }
