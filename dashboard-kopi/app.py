@@ -268,7 +268,7 @@ if page == 'Kualitas data':
         st.dataframe(df.loc[flags, ['date','coffee_name','money']], use_container_width=True)
 if page == 'Evaluasi':
     st.subheader('Evaluasi 28 hari terakhir')
-    st.caption('Rolling origin: empat fold, masing-masing meramalkan 7 hari. MAPE mengabaikan hari aktual bernilai nol.')
+    st.caption('Evaluasi berdasarkan selisih 4 fold yang telah dilakukan')
     y = make_daily(df).transactions.astype(float)
     if len(y) < 84:
         st.warning('Minimal 84 hari kalender diperlukan untuk evaluasi 28 hari dan riwayat pelatihan yang memadai.')
