@@ -149,37 +149,34 @@ except Exception as exc:
     st.stop()
 
 with st.sidebar:
+    st.header('Menu')
+    page = st.radio('Halaman', ['Eksplorasi', 'Kualitas data', 'Evaluasi & prediksi', 'Final Prediction'], label_visibility='collapsed')
+    st.divider()
     st.header('Filter eksplorasi')
     dates = st.date_input('Rentang tanggal', (df.date.min().date(), df.date.max().date()), min_value=df.date.min().date(), max_value=df.date.max().date())
     products = st.multiselect('Produk', sorted(df.coffee_name.unique()), default=sorted(df.coffee_name.unique()))
     payments = st.multiselect('Metode pembayaran', sorted(df.cash_type.unique()), default=sorted(df.cash_type.unique()))
+    selected_days = st.multiselect('Hari transaksi', DAYS, default=DAYS)
+    selected_hours = st.slider('Jam transaksi', 0, 23, (0, 23), format='%02d:00')
 if len(dates) != 2:
     st.info('Pilih tanggal awal dan akhir untuk melihat analisis.')
     st.stop()
 product_colors = color_map(df.coffee_name.unique())
 payment_colors = color_map(df.cash_type.unique())
-filtered = df[df.date.between(pd.Timestamp(dates[0]), pd.Timestamp(dates[1])) & df.coffee_name.isin(products) & df.cash_type.isin(payments)]
-if filtered.empty:
+filtered = df[df.date.between(pd.Timestamp(dates[0]), pd.Timestamp(dates[1])) & df.coffee_name.isin(products) & df.cash_type.isin(payments) & df.datetime.dt.dayofweek.isin([DAYS.index(day) for day in selected_days]) & df.datetime.dt.hour.between(*selected_hours)]
+if filtered.empty and page == 'Eksplorasi':
     st.warning('Tidak ada transaksi untuk filter ini. Ubah pilihan di sidebar.')
     st.stop()
 
-with st.sidebar:
-    st.divider()
-    st.subheader('Ringkasan pilihan')
-    st.metric('Transaksi terpilih', f'{len(filtered):,}')
-    st.caption(f"{dates[0].strftime('%d %b %Y')} — {dates[1].strftime('%d %b %Y')}")
-    st.write(f'{len(products)} produk · {len(payments)} metode pembayaran')
-    st.caption('Filter ini berlaku untuk tab Eksplorasi. Audit dan prediksi menggunakan seluruh data.')
 
-overview, quality, forecast_tab, final_tab = st.tabs(['▥ Eksplorasi', '◉ Kualitas data', '◇ Evaluasi & prediksi', '◷ Final Prediction'])
-with overview:
+if page == 'Eksplorasi':
     daily_filtered = make_daily(filtered).reindex(pd.date_range(dates[0], dates[1], freq='D'), fill_value=0)
     cols = st.columns(4)
     cols[0].metric('Transaksi', f'{len(filtered):,}')
     cols[1].metric('Total pendapatan', f'{filtered.money.sum():,.2f}')
     cols[2].metric('Rata-rata transaksi / hari', f'{len(filtered)/len(daily_filtered):.2f}')
     cols[3].metric('Rata-rata nilai transaksi', f'{filtered.money.mean():,.2f}')
-    st.caption('Satuan pendapatan mengikuti data sumber. Hari tanpa transaksi pada pilihan filter dihitung sebagai nol.')
+    st.caption('Satuan pendapatan mengikuti data sumber. Hari tanpa transaksi pada pilihan filter, termasuk hari yang tidak dipilih, dihitung sebagai nol.')
     st.subheader('Tren penjualan')
     controls = st.columns(3)
     with controls[0]:
@@ -225,7 +222,7 @@ with overview:
     with st.expander('Lihat transaksi terfilter'):
         st.dataframe(filtered, use_container_width=True)
         csv_download(filtered, 'transaksi_terfilter.csv', 'Unduh CSV transaksi')
-with quality:
+if page == 'Kualitas data':
     st.caption('Audit menggunakan seluruh data sumber, tanpa filter eksplorasi.')
     full_daily = make_daily(df)
     q1, q3 = df.money.quantile([.25, .75]); iqr = q3-q1
@@ -240,7 +237,7 @@ with quality:
     with st.expander('Tanggal tanpa catatan dan transaksi yang ditandai IQR'):
         st.write(full_daily.index[full_daily.no_record].strftime('%Y-%m-%d').tolist())
         st.dataframe(df.loc[flags, ['date','coffee_name','money']], use_container_width=True)
-with forecast_tab:
+if page == 'Evaluasi & prediksi':
     st.info('Model menggunakan seluruh data sumber, terlepas dari filter eksplorasi. Tanggal tanpa catatan diisi nol; ini adalah asumsi, bukan bukti mesin beroperasi.')
     y = make_daily(df).transactions.astype(float)
     if len(y) < 84:
@@ -278,7 +275,7 @@ with forecast_tab:
         except Exception as exc:
             st.error(f'Model tidak dapat dihitung untuk dataset ini: {exc}')
 
-with final_tab:
+if page == 'Final Prediction':
     st.subheader('Final Prediction — Seasonal Moving Average')
     st.caption('Prediksi tujuh hari setelah tanggal terakhir dalam seluruh data sumber. Setiap prediksi adalah rata-rata transaksi pada hari yang sama selama empat minggu terakhir.')
     final_daily = make_daily(df)
