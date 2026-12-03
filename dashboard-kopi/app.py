@@ -159,7 +159,7 @@ def evaluate(y):
         pred['actual'] = y.iloc[start:start+7].to_numpy()
         frames.append(pred)
     backtest = pd.concat(frames)
-    return backtest, scores(backtest), predict(y)
+    return scores(backtest)
 
 def csv_download(frame, filename, label):
     st.download_button(label, frame.to_csv(index=True).encode('utf-8-sig'), filename, 'text/csv')
@@ -179,7 +179,7 @@ with st.sidebar:
         <div><div class="sidebar-brand-title">Coffee Insights</div>
         <div class="sidebar-brand-subtitle">Penjualan &amp; peramalan</div></div></div>''', unsafe_allow_html=True)
     st.header('Menu')
-    page = st.radio('Halaman', ['Eksplorasi', 'Kualitas data', 'Evaluasi & prediksi', 'Final Prediction'], label_visibility='collapsed')
+    page = st.radio('Halaman', ['Eksplorasi', 'Kualitas data', 'Evaluasi', 'Final Prediction'], label_visibility='collapsed')
     st.divider()
     st.header('Filter eksplorasi')
     dates = st.date_input('Rentang tanggal', (df.date.min().date(), df.date.max().date()), min_value=df.date.min().date(), max_value=df.date.max().date())
@@ -266,41 +266,17 @@ if page == 'Kualitas data':
     with st.expander('Tanggal tanpa catatan dan transaksi yang ditandai IQR'):
         st.write(full_daily.index[full_daily.no_record].strftime('%Y-%m-%d').tolist())
         st.dataframe(df.loc[flags, ['date','coffee_name','money']], use_container_width=True)
-if page == 'Evaluasi & prediksi':
-    st.info('Model menggunakan seluruh data sumber, terlepas dari filter eksplorasi. Tanggal tanpa catatan diisi nol; ini adalah asumsi, bukan bukti mesin beroperasi.')
+if page == 'Evaluasi':
+    st.subheader('Evaluasi 28 hari terakhir')
+    st.caption('Rolling origin: empat fold, masing-masing meramalkan 7 hari. MAPE mengabaikan hari aktual bernilai nol.')
     y = make_daily(df).transactions.astype(float)
     if len(y) < 84:
         st.warning('Minimal 84 hari kalender diperlukan untuk evaluasi 28 hari dan riwayat pelatihan yang memadai.')
-    elif st.button('Jalankan evaluasi dan prediksi', type='primary') or st.session_state.get('run_forecast', False):
-        st.session_state['run_forecast'] = True
+    else:
         try:
-            with st.spinner('Menghitung empat model dan rolling backtest; proses ini dapat memakan waktu beberapa saat...'):
-                backtest, metrics, future = evaluate(y)
-            best = metrics.iloc[0]['Model']
-            c1,c2,c3 = st.columns(3)
-            c1.metric('Model terbaik berdasarkan MAE', best)
-            c2.metric('MAE backtest', f"{metrics.iloc[0]['MAE']:.2f} transaksi/hari")
-            c3.metric('Prediksi 7 hari', f'{future[best].sum():.1f} transaksi')
-            st.subheader('Evaluasi 28 hari terakhir')
-            st.caption('Rolling origin: empat fold, masing-masing meramalkan 7 hari. MAPE mengabaikan hari aktual bernilai nol.')
-            st.dataframe(metrics.style.format({c:'{:.3f}' for c in metrics.columns if c != 'Model'}, na_rep='—'), use_container_width=True, hide_index=True)
-            selected_models = st.multiselect('Model yang ditampilkan pada grafik', MODELS, default=MODELS)
-            st.plotly_chart(px.line(backtest.reset_index(names='Tanggal'), x='Tanggal', y=['actual']+selected_models, markers=True, color_discrete_map=MODEL_COLORS, labels={'value':'Transaksi', 'variable':'Seri'}), use_container_width=True, theme=None)
-            csv_download(backtest, 'backtest_4_model.csv', 'Unduh hasil backtest')
-            st.subheader('Prediksi tujuh hari setelah data terakhir')
-            if selected_models:
-                st.plotly_chart(px.bar(future.reset_index(names='Tanggal'), x='Tanggal', y=selected_models, barmode='group', color_discrete_map=MODEL_COLORS, labels={'value':'Prediksi transaksi', 'variable':'Model'}), use_container_width=True, theme=None)
-            else:
-                st.info('Pilih setidaknya satu model untuk melihat grafik prediksi.')
-            st.dataframe(future.style.format('{:.2f}'), use_container_width=True)
-            csv_download(future, 'prediksi_7_hari.csv', 'Unduh prediksi')
-            st.subheader('Alokasi indikatif per produk')
-            recent = df[df.date >= y.index[-1] - pd.Timedelta(days=27)]
-            shares = recent.coffee_name.value_counts(normalize=True)
-            allocation = pd.DataFrame(np.outer(future[best], shares), index=future.index, columns=shares.index)
-            st.caption(f'Menggunakan {best} dan proporsi produk dalam 28 hari terakhir. Angka adalah perkiraan transaksi, bukan jumlah bahan baku atau stok fisik.')
-            st.dataframe(allocation.style.format('{:.1f}'), use_container_width=True)
-            csv_download(allocation, 'alokasi_produk.csv', 'Unduh alokasi produk')
+            with st.spinner('Menghitung evaluasi empat model...'):
+                metrics = evaluate(y)
+            st.dataframe(metrics.style.format({c: '{:.3f}' for c in metrics.columns if c != 'Model'}, na_rep='—'), use_container_width=True, hide_index=True)
         except Exception as exc:
             st.error(f'Model tidak dapat dihitung untuk dataset ini: {exc}')
 
